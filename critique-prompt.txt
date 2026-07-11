@@ -1,0 +1,3 @@
+Look at your current design with fresh critical eyes. Identify the single
+weakest part, then fix it and make one more improvement of your own choosing.
+Do not ask me anything - decide yourself and just do it.

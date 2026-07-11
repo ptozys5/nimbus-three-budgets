@@ -1,0 +1,476 @@
+<!doctype html>
+<html><head><style>
+    .sc-placeholder{background:color-mix(in srgb,currentColor 8%,transparent);
+      border:1px solid color-mix(in srgb,currentColor 50%,transparent);
+      border-radius:2px;box-sizing:border-box;overflow:hidden}
+    @keyframes sc-shine{0%{background-position:100% 50%}100%{background-position:0% 50%}}
+    html.sc-dc-streaming .sc-placeholder,
+    html.sc-dc-streaming .sc-interp.sc-missing{position:relative;
+      background:color-mix(in srgb,currentColor 5%,transparent);
+      border-color:transparent}
+    html.sc-dc-streaming .sc-placeholder::before,
+    html.sc-dc-streaming .sc-interp.sc-missing::before{content:'';
+      position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(90deg,rgba(217,119,87,0) 25%,rgba(247,225,211,.95) 37%,rgba(217,119,87,0) 63%);
+      background-size:400% 100%;animation:sc-shine 1.4s ease infinite}
+    html.sc-dc-streaming .sc-placeholder:nth-child(n+9 of .sc-placeholder)::before,
+    html.sc-dc-streaming .sc-interp.sc-missing:nth-child(n+9 of .sc-interp.sc-missing)::before{animation:none;
+      background:color-mix(in srgb,currentColor 8%,transparent)}
+    .sc-placeholder-error{padding:4px 8px;font:11px/1.4 ui-monospace,monospace;
+      color:color-mix(in srgb,currentColor 70%,transparent);word-break:break-word}
+    .sc-interp.sc-missing{display:inline-block;width:2em;height:1em;overflow:hidden;
+      vertical-align:text-bottom;background:rgba(255,255,255,.3);border:1px solid rgba(0,0,0,.5);
+      border-radius:2px;box-sizing:border-box;color:transparent;
+      user-select:none}
+    .sc-interp.sc-unresolved{font-family:ui-monospace,monospace;font-size:.85em;
+      color:color-mix(in srgb,currentColor 50%,transparent);
+      background:color-mix(in srgb,currentColor 10%,transparent);border-radius:3px;
+      padding:0 3px}
+    .sc-host.sc-has-error{position:relative}
+    .sc-logic-error{position:absolute;top:8px;left:8px;z-index:2147483647;max-width:60ch;
+      padding:6px 10px;background:#b00020;color:#fff;font:12px/1.4 ui-monospace,monospace;
+      border-radius:4px;white-space:pre-wrap;pointer-events:none}
+    /* Mirrors PRINT_BASELINE_CSS in apps/web deck-stage-export.ts — keep both
+       in sync until dc-runtime regains a build step. */
+    @media print {
+      @page { margin: 0.5cm; }
+      figure, table { break-inside: avoid; }
+      #dc-root, #dc-root > .sc-host { height: auto; }
+      *, *::before, *::after {
+        print-color-adjust: exact; -webkit-print-color-adjust: exact;
+        backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        animation-delay: -99s !important; animation-duration: .001s !important;
+        animation-iteration-count: 1 !important; animation-fill-mode: both !important;
+        animation-play-state: running !important; transition-duration: 0s !important;
+      }
+    }
+  </style>
+<style data-omelette-injected="">html,body{background:transparent}</style><script data-omelette-injected="">(()=>{{const W=new URLSearchParams(location.search).get("theme");if(W==="light"||W==="dark"){document.documentElement.dataset.theme=W}}{const W=()=>{try{if(document.querySelector('meta[name="color-scheme"]'))return;const V=getComputedStyle(document.documentElement).getPropertyValue("color-scheme").trim();if(V&&V!=="normal")return;const z=(j)=>{if(!j)return null;const H=getComputedStyle(j).backgroundColor.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+%?))?\s*\)$/);if(!H)return null;const F=H[4]==null?1:parseFloat(H[4])/(H[4].endsWith("%")?100:1);if(F<0.99)return null;return[+H[1],+H[2],+H[3]]};const G=z(document.body)||z(document.documentElement);if(!G)return;const K=(j)=>{const H=j/255;return H<=0.04045?H/12.92:((H+0.055)/1.055)**2.4};const D=0.2126*K(G[0])+0.7152*K(G[1])+0.0722*K(G[2]);document.documentElement.style.setProperty("color-scheme",D<0.4?"dark":"light")}catch{}};if(document.readyState==="complete")W();else window.addEventListener("load",W)}var b=["https://claude.ai","https://preview.claude.ai","https://ecd65e7d-3bbb-482c-b809-94056be8c2c1.claudeusercontent.com"];var p=true;var O=30000;var n=3000;document.addEventListener("DOMContentLoaded",()=>{const W=window.Babel;const V="om-src-id";if(W&&W.registerPlugin&&!(W.availablePlugins&&W.availablePlugins[V])){W.registerPlugin(V,({types:D})=>({visitor:{JSXOpeningElement(j,H){const F=j.node;if(F.name&&F.name.type==="JSXMemberExpression")return;for(let Q=0;Q<F.attributes.length;Q++){const $=F.attributes[Q];if($.type==="JSXAttribute"&&$.name&&$.name.name==="data-om-id")return}const P=H.file&&H.file.opts&&H.file.opts.filename||"?";const R=F.loc&&F.loc.start;const J=`jsx:${P}:${F.start??0}:${R?R.line:0}:${R?R.column+1:0}`;F.attributes.push(D.jsxAttribute(D.jsxIdentifier("data-om-id"),D.stringLiteral(J)))}}}))}const z="om-text-extract";let G=false;if(p&&W&&W.registerPlugin&&!(W.availablePlugins&&W.availablePlugins[z])){const D=window.React;if(D&&D.useSyncExternalStore&&D.createElement){G=true;const j={};const H=new Set;let F=0;window.__omTextO=j;window.__omTextSet=(J)=>{for(const Q in J){const $=J[Q];if($==null)delete j[Q];else j[Q]=$}F++;H.forEach((Q)=>Q())};const P=(J)=>{H.add(J);return()=>H.delete(J)};const R=()=>F;window.__OmT=function J(Q){D.useSyncExternalStore(P,R,R);return D.createElement("span",{"data-om-text":Q.i,className:"__om-t"},Q.i in j?j[Q.i]:Q.children)};W.registerPlugin(z,({types:J})=>{const Q={style:1,script:1,noscript:1,textarea:1,title:1,option:1,text:1,tspan:1,textPath:1};const $={placeholder:1,alt:1,title:1,label:1,"aria-label":1,"aria-description":1,"aria-placeholder":1};const Y=(q,M)=>J.logicalExpression("??",J.memberExpression(J.logicalExpression("||",J.memberExpression(J.identifier("window"),J.identifier("__omTextO")),J.objectExpression([])),J.stringLiteral(q),true),M);const Z=(q)=>q.file&&q.file.opts&&q.file.opts.filename||"?";const B=(q)=>q.file&&q.file.code||"";const U=(q,M)=>{const L=(X)=>X&&X.start!=null&&X.end!=null&&(X.type==="StringLiteral"||X.type==="TemplateLiteral"&&X.expressions.length===0)?[X.start,X.end]:null;const N=L(M);if(N)return N;if(M&&M.type==="Identifier"){const X=q.scope.getBinding(M.name);if(X&&X.constant&&X.path.node.type==="VariableDeclarator"){return L(X.path.node.init)}}return null};const x=(q,M,L)=>{const N=q.node;let X=false;const f=(w,A)=>{X=true;return J.jsxElement(J.jsxOpeningElement(J.jsxIdentifier("__OmT"),[J.jsxAttribute(J.jsxIdentifier("i"),J.stringLiteral(w))],false),J.jsxClosingElement(J.jsxIdentifier("__OmT")),[A],false)};const C=N.children.map((w)=>{if(w.type==="JSXText"){if(w.start==null||w.end==null)return w;const A=L.slice(w.start,w.end);const k=A.length-A.trimStart().length;const u=A.length-A.trimEnd().length;if(k+u>=A.length)return w;return f(`txt:${M}:${w.start+k}:${w.end-u}`,w)}if(w.type==="JSXExpressionContainer"){const A=U(q,w.expression);if(A)return f(`str:${M}:${A[0]}:${A[1]}`,w)}return w});if(X)N.children=C};return{visitor:{JSXOpeningElement(q,M){const L=q.node;const N=Z(M);const X={};for(let f=0;f<L.attributes.length;f++){const C=L.attributes[f];if(C.type!=="JSXAttribute"||!C.name)continue;const w=C.name.name;if(!$[w])continue;if(!C.value||C.value.type!=="StringLiteral")continue;if(C.value.start==null||C.value.end==null)continue;const A=`txt:${N}:${C.value.start}:${C.value.end}`;X[w]=A;C.value=J.jsxExpressionContainer(Y(A,J.stringLiteral(C.value.value)))}if(Object.keys(X).length){L.attributes.push(J.jsxAttribute(J.jsxIdentifier("data-om-text-attrs"),J.stringLiteral(JSON.stringify(X))))}},JSXElement(q,M){const L=q.node.openingElement;const N=L&&L.name&&L.name.name;if(N==="__OmT")return;if(typeof N==="string"&&Q[N])return;x(q,Z(M),B(M))},JSXFragment(q,M){x(q,Z(M),B(M))}}}})}}const K=G?["transform-react-jsx-source",V,z]:["transform-react-jsx-source",V];document.querySelectorAll('script[type="text/babel"],script[type="text/jsx"]').forEach((D,j)=>{const H=D.getAttribute("data-plugins")||"";const F=K.filter((P)=>H.indexOf(P)<0);if(F.length){D.setAttribute("data-plugins",H?`${H},${F.join(",")}`:F.join(","))}if(!D.hasAttribute("data-filename")){D.setAttribute("data-filename",D.getAttribute("src")||`inline-${j}`)}})});var v=window.parent;var g="not editable here — open the project in the Claude Design editor to save";var d=()=>Promise.resolve({persisted:false,noHost:true,reason:g});var S=d;var h="data/storage.json";var i=()=>{try{const W=new URL(document.baseURI);const V=W.pathname.match(/\/projects\/([^/]+)\/serve\//);if(V)return V[1];return W.hostname.split(".")[0]||""}catch{return location.hostname.split(".")[0]||""}};var o=()=>{try{const W=new URL(document.baseURI);const V=W.pathname.indexOf("/serve/");if(V>=0)return W.origin+W.pathname.slice(0,V+"/serve/".length)+h}catch{}return"./"+h};var I=null;var _=()=>{if(!I){I=fetch(o(),{cache:"no-store"}).then((W)=>{if(W.ok)return W.text();return W.status===404?"":null}).catch(()=>null).then((W)=>{if(W===null){I=null;return null}const V=new Map;if(!W)return V;let z;try{z=JSON.parse(W)}catch{console.warn("[omelette.storage] "+h+" is not valid JSON; treating the store as unreadable so a save cannot overwrite the "+"hand-edited bytes. Fix the JSON (or delete the file) to re-enable persistence.");I=null;return null}if(z===null||typeof z!=="object"||Array.isArray(z)){console.warn("[omelette.storage] "+h+" doesn't hold a JSON object; treating the store as unreadable so a save cannot "+"overwrite the hand-edited bytes. Make the top level a JSON object to re-enable persistence.");I=null;return null}const G=z;if("data"in G){const K=G.data;if(K===null||typeof K!=="object"||Array.isArray(K)){console.warn("[omelette.storage] "+h+' has a "data" field that is not a JSON object; treating the store as unreadable so a '+'save cannot overwrite the hand-edited bytes. Make "data" a JSON object to re-enable persistence.');I=null;return null}const D=G._meta;const j=D!==null&&typeof D==="object"?D.project:undefined;if(typeof j==="string"&&j!==""&&j!==i())return V;for(const H of Object.keys(K))V.set(H,K[H]);return V}for(const K of Object.keys(G)){if(K!=="_meta")V.set(K,G[K])}return V})}return I};var y=(W)=>S(h,JSON.stringify({_meta:{project:i(),version:1},data:Object.fromEntries(W)},null,2));var m=Promise.resolve();var T=(W)=>{const V=m.then(W);m=V.then(()=>{return},()=>{return});return V};var s=/sk-(?:ant-)?[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|xox[a-z]-[A-Za-z0-9][A-Za-z0-9-]{9,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/;var a=/password|passwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token|credential/i;var r=(W,V,z)=>{if(s.test(V)||a.test(W)&&typeof z==="string"&&z.length>=8){console.warn('[omelette.storage] the value for "'+W+'" looks like a credential. The storage file is a plaintext project file — visible to '+"everyone with project access and copied when the project is duplicated. Do not store secrets here.")}};var l={persisted:false,reason:"could not load the existing store — not overwriting it"};var c={persisted:false,reason:"stored value changed since a failed read — re-read this key before saving"};var E=new Set;var t={get:(W)=>{if(typeof W!=="string"){return Promise.reject(new TypeError("storage.get: key must be a string"))}return T(_).then((V)=>{if(V===null){E.add(W);return null}E.delete(W);if(!V.has(W))return null;const z=V.get(W);return z==null?null:JSON.parse(JSON.stringify(z))})},set:(W,V)=>{if(typeof W!=="string"){return Promise.reject(new TypeError("storage.set: key must be a string"))}let z;try{z=JSON.stringify(V)}catch(K){return Promise.reject(new TypeError("storage.set: value must be JSON-serializable ("+String(K)+")"))}if(z===undefined){return Promise.reject(new TypeError("storage.set: value must be JSON-serializable"))}r(W,z,V);const G=JSON.parse(z);return T(()=>_().then((K)=>{if(K===null)return l;if(E.has(W)){if(K.has(W))return c;E.delete(W)}K.set(W,G);return y(K)}))},delete:(W)=>{if(typeof W!=="string"){return Promise.reject(new TypeError("storage.delete: key must be a string"))}return T(()=>_().then((V)=>{if(V===null)return l;if(E.has(W)){if(V.has(W))return c;E.delete(W)}V.delete(W);return y(V)}))},keys:()=>T(_).then((W)=>W===null?[]:Array.from(W.keys()))};window.omelette={writeFile:(W,V)=>S(W,V).then((z)=>{if(!z.persisted&&!z.noHost){throw new Error(z.reason||"write failed")}}),storage:t};if(v&&v!==window){const W=(J,Q)=>{try{v.postMessage({__omelette_log:true,type:J,data:Q},"*")}catch{}};["log","warn","error"].forEach((J)=>{const Q=console[J];console[J]=(...$)=>{const Y=$.map((Z)=>{try{return typeof Z==="object"?JSON.stringify(Z):String(Z)}catch{try{return String(Z)}catch{return"[unstringifiable]"}}}).join(" ");W(J,Y);Q.apply(console,$)}});window.addEventListener("error",(J)=>{const Q=J.target;if(Q&&Q!==window&&Q.tagName){const $=Q.src||Q.href||"";W("resource_error",`${Q.tagName} failed to load: ${$}`)}else{W("error",`${J.message||"Unknown error"} at ${J.filename||"?"}:${J.lineno||0}:${J.colno||0}`)}},true);window.addEventListener("unhandledrejection",(J)=>{const Q=J.reason;const $=Q instanceof Error?`${Q.message} ${Q.stack}`:String(Q);W("error",`Unhandled rejection: ${$}`)});window.addEventListener("click",(J)=>{if(J.defaultPrevented||J.button!==0)return;if(J.metaKey||J.ctrlKey||J.shiftKey||J.altKey)return;const Q=J.composedPath?J.composedPath():[];const $=["button","input","select","textarea","summary","label"];let Y=null;for(const x of Q){if(!(x instanceof Element))continue;if(x.localName==="a"){if(!(x instanceof HTMLAnchorElement))return;Y=x;break}if($.indexOf(x.localName)!==-1)return}if(!Y)return;if(Y.isContentEditable)return;const Z=Y.closest("[contenteditable]");if(Z&&Z.getAttribute("contenteditable")!=="false")return;const B=(Y.getAttribute("target")||"_self").toLowerCase();if(B!=="_self"&&B!=="_top"&&B!=="_parent")return;let U;try{U=new URL(Y.href)}catch{return}if(U.protocol!=="http:"&&U.protocol!=="https:")return;if(location.origin==="null")return;if(U.origin===location.origin)return;J.preventDefault();window.open(U.href,"_blank","noopener,noreferrer")});const V=()=>{try{v.postMessage({type:"omelette:height",height:document.documentElement.scrollHeight},"*")}catch{}};if(window.ResizeObserver)new ResizeObserver(V).observe(document.documentElement);const z=()=>{V();if(!document.querySelector('script[type="text/babel"],script[type="text/jsx"]'))return;const J=()=>document.getElementById("root")||document.querySelector("body > div[id]");const Q=J()?.firstElementChild??null;let $=0;const Y=()=>{const Z=J();if(Z&&Z.firstElementChild!==Q||++$>30){V();return}setTimeout(Y,100)};setTimeout(Y,100)};if(document.readyState==="complete")z();else window.addEventListener("load",z);const G={};let K=0;const D=(J)=>new Promise((Q,$)=>{if(!b.length){$(new Error("claude.complete: no parent origin"));return}const Y=`c${++K}`;const Z=()=>setTimeout(()=>{delete G[Y];$(new Error(`claude.complete: no data for ${O/1000}s`))},O);const B=Z();G[Y]={resolve:Q,reject:$,text:"",t:B,arm:Z};try{for(const U of b){v.postMessage({__om_api:true,id:Y,body:J},U)}}catch(U){clearTimeout(B);delete G[Y];$(U)}});const j=8;const H=async(J,Q)=>{if(!Array.isArray(J.messages)){throw new Error("claude.complete: tools require a messages array")}const $=J.messages.slice();const Y={...J,tools:J.tools.map((U)=>{if(U===null||typeof U!=="object")return U;const x={};for(const q of Object.keys(U)){if(typeof U[q]!=="function")x[q]=U[q]}return x})};const Z=Y.tool_choice;const B=Z!=null&&(Z.type==="any"||Z.type==="tool")?{...Y,tool_choice:Z.disable_parallel_tool_use!==undefined?{type:"auto",disable_parallel_tool_use:Z.disable_parallel_tool_use}:{type:"auto"}}:Y;for(let U=0;U<j;U++){const x=await D({...U===0?Y:B,messages:$});const q=x.message;const M=q&&Array.isArray(q.content)?q.content:null;const L=M?M.filter((X)=>X?.type==="tool_use"):[];if(q?.stop_reason!=="tool_use"||L.length===0){return x.text}const N=[];for(const X of L){const f=Q.get(X.name);if(!f){N.push({type:"tool_result",tool_use_id:X.id,content:`no handler for tool "${X.name}"`,is_error:true});continue}try{const C=await f(X.input);const w=typeof C==="string"?C:R(C)??"";N.push({type:"tool_result",tool_use_id:X.id,content:w})}catch(C){N.push({type:"tool_result",tool_use_id:X.id,content:String(C?.message??C??"tool handler failed"),is_error:true})}}$.push({role:"assistant",content:M},{role:"user",content:N})}throw new Error(`claude.complete: exceeded ${j} tool turns`)};window.claude={complete(J){const Q=J;if(Q!==null&&typeof Q==="object"&&Array.isArray(Q.tools)&&Q.tools.some(($)=>$!==null&&typeof $==="object"&&typeof $.run==="function")){const $=new Map;for(const Y of Q.tools){if(Y!==null&&typeof Y==="object"&&typeof Y.run==="function"){$.set(String(Y.name),Y.run)}}return H(Q,$)}return D(J).then(($)=>$.text)}};const F={};let P=0;S=(J,Q)=>new Promise(($)=>{if(!b.length){$({persisted:false,noHost:true,reason:g});return}const Y=`f${++P}`;const Z=setTimeout(()=>{delete F[Y];$({persisted:false,noHost:true,reason:g})},n);F[Y]={settle:$,t:Z};try{for(const B of b){v.postMessage({__om_file:true,id:Y,op:"write",path:J,content:Q},B)}}catch{clearTimeout(Z);delete F[Y];$({persisted:false,noHost:true,reason:g})}});const R=(J)=>{try{return JSON.stringify(J)}catch{return JSON.stringify(String(J))}};window.addEventListener("message",(J)=>{if(b.indexOf(J.origin)<0)return;if(J.source!==v)return;const Q=J.data;if(!Q)return;if(Q.type==="omelette-preview-refresh"){if(typeof Q.token!=="string"||!/^[0-9a-f.-]+(\.(rc|pr-[0-9]+))?(\.[0-9]+\.[0-9a-f]{16})?$/.test(Q.token))return;const Z=Math.max(1,Math.floor((Q.expiresAt||0)-Date.now()/1000));document.cookie="__Host-omelette-preview="+Q.token+"; Path=/; Secure; SameSite=None; Partitioned; Max-Age="+Z;return}if(Q.__om_file_r){const Z=F[Q.id];if(!Z)return;clearTimeout(Z.t);delete F[Q.id];Z.settle(Q.ok?{persisted:true}:{persisted:false,reason:Q.error||"write failed"});return}if(Q.__om_api_r){const Z=G[Q.id];if(!Z)return;if(Q.error!=null){clearTimeout(Z.t);delete G[Q.id];Z.reject(new Error(Q.error));return}if(Q.chunk!=null){clearTimeout(Z.t);Z.t=Z.arm();Z.text+=Q.chunk;return}if(Q.done){clearTimeout(Z.t);delete G[Q.id];Z.resolve({text:Q.text!=null?Q.text:Z.text,message:Q.message});return}return}if(!Q.__om_eval)return;const $=Q;const Y=(Z)=>{J.source.postMessage({...Z,__om_eval_r:1,id:$.id},J.origin)};try{const Z=(0,eval)($.code);if(Z&&typeof Z.then==="function"){Z.then((B)=>Y({ok:1,v:R(B)}),(B)=>Y({ok:0,e:String(B)}))}else{Y({ok:1,v:R(Z)})}}catch(Z){Y({ok:0,e:String(Z)})}})}})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script><style>x-dc{display:none!important}</style><script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script><script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+<style></style><style>html,body{height:100%;margin:0}#dc-root,#dc-root>.sc-host{height:100%}</style><link rel="preconnect" href="https://fonts.googleapis.com" data-dc-tpl="1"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" data-dc-tpl="2"><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet" data-dc-tpl="3"><style data-dc-tpl="4">
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{margin:0;background:#f3efe6;color:#14130d;font-family:'Hanken Grotesk',system-ui,sans-serif;line-height:1.5}
+a{color:#2f6b4f;text-decoration:none}
+a:hover{color:#24503c}
+::selection{background:#2f6b4f;color:#f3efe6}
+@keyframes nb-pulse{0%,100%{opacity:.25}50%{opacity:.9}}
+@keyframes nb-spin{to{transform:rotate(360deg)}}
+@keyframes nb-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+</style><style data-designer-overlay="1"></style></head>
+<body>
+<div id="dc-root"><div class="sc-host" data-sc-name="Nimbus Landing"><header data-dc-tpl="5" style="position: sticky; top: 0px; z-index: 50; backdrop-filter: blur(14px); background: rgba(243, 239, 230, 0.82); border-bottom: 1px solid rgba(20, 19, 13, 0.08);">
+  <div data-dc-tpl="6" style="max-width: 1180px; margin: 0px auto; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px;">
+    <div data-dc-tpl="7" style="display: flex; align-items: center; gap: 11px;">
+      <div data-dc-tpl="8" style="width: 26px; height: 26px; border-radius: 50%; background: rgb(47, 107, 79); box-shadow: rgba(243, 239, 230, 0.9) 0px 0px 0px 4px inset;"></div>
+      <span data-dc-tpl="9" style="font-family: &quot;Instrument Serif&quot;, serif; font-size: 24px; letter-spacing: -0.01em;">Nimbus</span>
+    </div>
+    <nav data-dc-tpl="10" style="display: flex; align-items: center; gap: 32px; font-size: 14px; font-weight: 500; color: rgb(74, 70, 59);">
+      <a data-dc-tpl="11" href="#how" style="color: inherit;">How it works</a>
+      <a data-dc-tpl="12" href="#features" style="color: inherit;">Features</a>
+      <a data-dc-tpl="13" href="#pricing" style="color: inherit;">Pricing</a>
+    </nav>
+    <div data-dc-tpl="14" style="display: flex; align-items: center; gap: 14px;">
+      <a data-dc-tpl="15" href="#" style="font-size: 14px; font-weight: 600; color: rgb(20, 19, 13);">Sign in</a>
+      <button data-dc-tpl="16" class="scp0" style="background: rgb(20, 19, 13); color: rgb(243, 239, 230); padding: 10px 18px; border-radius: 11px; font-weight: 600; font-size: 14px; font-family: inherit; border: 0px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">Get Nimbus</button>
+    </div>
+  </div></header><section data-dc-tpl="17" style="position: relative; overflow: hidden;">
+  <div data-dc-tpl="18" style="position: absolute; top: -160px; right: -120px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(circle, rgba(47, 107, 79, 0.1), transparent 62%); pointer-events: none;"></div>
+  <div data-dc-tpl="19" style="max-width: 1180px; margin: 0px auto; padding: 72px 32px 64px; display: flex; gap: 56px; flex-wrap: wrap; align-items: center; position: relative;">
+    <div data-dc-tpl="20" style="flex: 1 1 380px; min-width: 300px;">
+      <div data-dc-tpl="21" style="display: inline-flex; align-items: center; gap: 9px; font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; letter-spacing: 0.08em; color: rgb(47, 107, 79); text-transform: uppercase; margin-bottom: 26px;">
+        <span data-dc-tpl="22" style="width: 7px; height: 7px; border-radius: 50%; background: rgb(47, 107, 79); animation: 2s ease 0s infinite normal none running nb-pulse;"></span>
+        Autonomous email agent
+      </div>
+      <h1 data-dc-tpl="23" style="font-family: &quot;Instrument Serif&quot;, serif; font-weight: 400; font-size: clamp(44px, 6vw, 74px); line-height: 1.02; letter-spacing: -0.02em; margin: 0px 0px 22px;">
+        Your inbox, handled<br data-dc-tpl="24">before you wake up.
+      </h1>
+      <p data-dc-tpl="25" style="font-size: 19px; line-height: 1.55; color: rgb(82, 77, 65); max-width: 480px; margin: 0px 0px 34px;">
+        Nimbus triages every message, drafts replies in your voice, and unsubscribes the junk — autonomously, overnight. You wake up to a clean inbox and a 30-second brief.
+      </p>
+      <div data-dc-tpl="26" style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center;">
+        <button data-dc-tpl="27" class="scp1" style="display: inline-flex; align-items: center; gap: 9px; background: rgb(20, 19, 13); color: rgb(243, 239, 230); padding: 15px 24px; border-radius: 13px; font-weight: 600; font-size: 16px; font-family: inherit; border: 0px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">Start free for 14 days →</button>
+        <button data-dc-tpl="28" class="scp2" style="background: transparent; color: rgb(20, 19, 13); padding: 15px 22px; border-radius: 13px; font-weight: 600; font-size: 16px; font-family: inherit; border: 1px solid rgba(20, 19, 13, 0.18); cursor: pointer; transition: background 0.2s;">Watch the 2-min demo</button>
+      </div>
+      <p data-dc-tpl="29" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: rgb(138, 132, 116); margin: 22px 0px 0px; letter-spacing: 0.02em;">No credit card · Connects to Gmail &amp; Outlook · SOC 2 Type II</p>
+    </div>
+
+    
+    <div data-dc-tpl="30" style="flex: 1 1 380px; min-width: 320px; animation: 7s ease-in-out 0s infinite normal none running nb-float;">
+      <div data-dc-tpl="31" style="background: rgb(250, 248, 242); border: 1px solid rgba(20, 19, 13, 0.1); border-radius: 20px; box-shadow: rgba(20, 19, 13, 0.35) 0px 40px 80px -40px; overflow: hidden;">
+        <div data-dc-tpl="32" style="display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; border-bottom: 1px solid rgba(20, 19, 13, 0.07); background: rgba(20, 19, 13, 0.016);">
+          <div data-dc-tpl="33" style="display: flex; align-items: center; gap: 8px;">
+            <span data-dc-tpl="34" style="width: 11px; height: 11px; border-radius: 50%; background: rgb(47, 107, 79);"></span>
+            <span data-dc-tpl="35" style="font-weight: 600; font-size: 14px;">Nimbus</span>
+            <span data-dc-tpl="36" style="color: rgb(154, 148, 132); font-size: 14px;">· working</span>
+          </div>
+          <span data-dc-tpl="37" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 11px; color: rgb(138, 132, 116); letter-spacing: 0.03em;">03:42 AM</span>
+        </div>
+        
+          <div data-dc-tpl="39" class="nb-row" style="opacity: 1; transition: opacity 0.5s;">
+            <div data-dc-tpl="40" style="display: flex; align-items: center; gap: 13px; padding: 13px 20px; border-top: 1px solid rgba(20, 19, 13, 0.05);">
+              <div data-dc-tpl="41" style="width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto; background: rgb(99, 91, 255); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; font-family: &quot;Hanken Grotesk&quot;, sans-serif;"><span data-dc-tpl="42"><span class="sc-interp">S</span></span></div>
+              <div data-dc-tpl="43" style="flex: 1 1 0%; min-width: 0px;">
+                <div data-dc-tpl="44" style="font-weight: 600; font-size: 13.5px; color: rgb(20, 19, 13); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span class="sc-interp">Stripe</span></div>
+                <div data-dc-tpl="45" style="font-size: 12.5px; color: rgb(131, 125, 110); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span class="sc-interp">Your payout of $48,200 is on the way</span></div>
+              </div>
+              
+                <span data-dc-tpl="47" style="font-family: &quot;Hanken Grotesk&quot;, sans-serif; font-size: 11px; font-weight: 600; padding: 6px 11px; border-radius: 999px; white-space: nowrap; flex: 0 0 auto; letter-spacing: 0.01em; background: rgb(251, 234, 217); color: rgb(181, 84, 31);"><span class="sc-interp">Flagged priority</span></span>
+              
+              
+            </div>
+          </div>
+        
+          <div data-dc-tpl="39" class="nb-row" style="opacity: 0.55; transition: opacity 0.5s;">
+            <div data-dc-tpl="40" style="display: flex; align-items: center; gap: 13px; padding: 13px 20px; border-top: 1px solid rgba(20, 19, 13, 0.05);">
+              <div data-dc-tpl="41" style="width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto; background: rgb(10, 102, 194); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; font-family: &quot;Hanken Grotesk&quot;, sans-serif;"><span data-dc-tpl="42"><span class="sc-interp">in</span></span></div>
+              <div data-dc-tpl="43" style="flex: 1 1 0%; min-width: 0px;">
+                <div data-dc-tpl="44" style="font-weight: 600; font-size: 13.5px; color: rgb(20, 19, 13); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span class="sc-interp">LinkedIn</span></div>
+                <div data-dc-tpl="45" style="font-size: 12.5px; color: rgb(131, 125, 110); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span class="sc-interp">You appeared in 9 searches this week</span></div>
+              </div>
+              
+              
+                <span data-dc-tpl="49" style="width: 15px; height: 15px; border-radius: 50%; border-width: 2px; border-style: solid; border-color: rgb(47, 107, 79) rgba(20, 19, 13, 0.14) rgba(20, 19, 13, 0.14); border-image: none; display: inline-block; animation: 0.8s linear 0s infinite normal none running nb-spin; flex: 0 0 auto;"></span>
+              
+            </div>
+          </div>
+        
+          <div data-dc-tpl="39" class="nb-row" style="opacity: 0.55; transition: opacity 0.5s;">
+            <div data-dc-tpl="40" style="display: flex; align-items: center; gap: 13px; padding: 13px 20px; border-top: 1px solid rgba(20, 19, 13, 0.05);">
+              <div data-dc-tpl="41" style="width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto; background: rgb(47, 107, 79); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; font-family: &quot;Hanken Grotesk&quot;, sans-serif;"><span data-dc-tpl="42"><span class="sc-interp">D</span></span></div>
+              <div data-dc-tpl="43" style="flex: 1 1 0%; min-width: 0px;">
+                <div data-dc-tpl="44" style="font-weight: 600; font-size: 13.5px; color: rgb(20, 19, 13); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span class="sc-interp">Dana · Sequoia</span></div>
+                <div data-dc-tpl="45" style="font-size: 12.5px; color: rgb(131, 125, 110); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span class="sc-interp">Re: term sheet — quick follow-up</span></div>
+              </div>
+              
+              
+                <span data-dc-tpl="49" style="width: 15px; height: 15px; border-radius: 50%; border-width: 2px; border-style: solid; border-color: rgb(47, 107, 79) rgba(20, 19, 13, 0.14) rgba(20, 19, 13, 0.14); border-image: none; display: inline-block; animation: 0.8s linear 0s infinite normal none running nb-spin; flex: 0 0 auto;"></span>
+              
+            </div>
+          </div>
+        
+          <div data-dc-tpl="39" class="nb-row" style="opacity: 0.55; transition: opacity 0.5s;">
+            <div data-dc-tpl="40" style="display: flex; align-items: center; gap: 13px; padding: 13px 20px; border-top: 1px solid rgba(20, 19, 13, 0.05);">
+              <div data-dc-tpl="41" style="width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto; background: rgb(224, 138, 30); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; font-family: &quot;Hanken Grotesk&quot;, sans-serif;"><span data-dc-tpl="42"><span class="sc-interp">A</span></span></div>
+              <div data-dc-tpl="43" style="flex: 1 1 0%; min-width: 0px;">
+                <div data-dc-tpl="44" style="font-weight: 600; font-size: 13.5px; color: rgb(20, 19, 13); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span class="sc-interp">AWS Billing</span></div>
+                <div data-dc-tpl="45" style="font-size: 12.5px; color: rgb(131, 125, 110); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span class="sc-interp">Your July invoice is available</span></div>
+              </div>
+              
+              
+                <span data-dc-tpl="49" style="width: 15px; height: 15px; border-radius: 50%; border-width: 2px; border-style: solid; border-color: rgb(47, 107, 79) rgba(20, 19, 13, 0.14) rgba(20, 19, 13, 0.14); border-image: none; display: inline-block; animation: 0.8s linear 0s infinite normal none running nb-spin; flex: 0 0 auto;"></span>
+              
+            </div>
+          </div>
+        
+          <div data-dc-tpl="39" class="nb-row" style="opacity: 0.55; transition: opacity 0.5s;">
+            <div data-dc-tpl="40" style="display: flex; align-items: center; gap: 13px; padding: 13px 20px; border-top: 1px solid rgba(20, 19, 13, 0.05);">
+              <div data-dc-tpl="41" style="width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto; background: rgb(218, 85, 47); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; font-family: &quot;Hanken Grotesk&quot;, sans-serif;"><span data-dc-tpl="42"><span class="sc-interp">P</span></span></div>
+              <div data-dc-tpl="43" style="flex: 1 1 0%; min-width: 0px;">
+                <div data-dc-tpl="44" style="font-weight: 600; font-size: 13.5px; color: rgb(20, 19, 13); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span class="sc-interp">Product Hunt</span></div>
+                <div data-dc-tpl="45" style="font-size: 12.5px; color: rgb(131, 125, 110); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span class="sc-interp">Today's 10 best new products</span></div>
+              </div>
+              
+              
+                <span data-dc-tpl="49" style="width: 15px; height: 15px; border-radius: 50%; border-width: 2px; border-style: solid; border-color: rgb(47, 107, 79) rgba(20, 19, 13, 0.14) rgba(20, 19, 13, 0.14); border-image: none; display: inline-block; animation: 0.8s linear 0s infinite normal none running nb-spin; flex: 0 0 auto;"></span>
+              
+            </div>
+          </div>
+        
+          <div data-dc-tpl="39" class="nb-row" style="opacity: 0.55; transition: opacity 0.5s;">
+            <div data-dc-tpl="40" style="display: flex; align-items: center; gap: 13px; padding: 13px 20px; border-top: 1px solid rgba(20, 19, 13, 0.05);">
+              <div data-dc-tpl="41" style="width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto; background: rgb(122, 79, 214); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; font-family: &quot;Hanken Grotesk&quot;, sans-serif;"><span data-dc-tpl="42"><span class="sc-interp">M</span></span></div>
+              <div data-dc-tpl="43" style="flex: 1 1 0%; min-width: 0px;">
+                <div data-dc-tpl="44" style="font-weight: 600; font-size: 13.5px; color: rgb(20, 19, 13); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span class="sc-interp">Marcus · Head of Sales</span></div>
+                <div data-dc-tpl="45" style="font-size: 12.5px; color: rgb(131, 125, 110); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span class="sc-interp">Q3 pipeline review this week?</span></div>
+              </div>
+              
+              
+                <span data-dc-tpl="49" style="width: 15px; height: 15px; border-radius: 50%; border-width: 2px; border-style: solid; border-color: rgb(47, 107, 79) rgba(20, 19, 13, 0.14) rgba(20, 19, 13, 0.14); border-image: none; display: inline-block; animation: 0.8s linear 0s infinite normal none running nb-spin; flex: 0 0 auto;"></span>
+              
+            </div>
+          </div>
+        
+        <div data-dc-tpl="50" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid rgba(20, 19, 13, 0.07); background: rgb(47, 107, 79); color: rgb(234, 243, 236);">
+          <span data-dc-tpl="51" style="font-size: 13px; font-weight: 500;">Nimbus handled <strong data-dc-tpl="52" style="font-weight: 700;"><span class="sc-interp">1,285</span></strong> messages today</span>
+          <span data-dc-tpl="53" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 11px; opacity: 0.85;">auto</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div data-dc-tpl="54" style="border-top: 1px solid rgba(20, 19, 13, 0.08); border-bottom: 1px solid rgba(20, 19, 13, 0.08);">
+    <div data-dc-tpl="55" style="max-width: 1180px; margin: 0px auto; padding: 26px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 36px; justify-content: center;">
+      <span data-dc-tpl="56" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(154, 148, 132);">Trusted by operators at</span>
+      <div data-dc-tpl="57" style="display: flex; flex-wrap: wrap; gap: 40px; align-items: center; font-family: &quot;Instrument Serif&quot;, serif; font-size: 21px; color: rgb(74, 70, 59); opacity: 0.7;">
+        <span data-dc-tpl="58">Northwind</span><span data-dc-tpl="59">Cadence</span><span data-dc-tpl="60">Vela</span><span data-dc-tpl="61">Meridian</span><span data-dc-tpl="62">Atlas</span><span data-dc-tpl="63">Lumen</span>
+      </div>
+    </div>
+  </div></section><section data-dc-tpl="64" id="how" data-reveal="" style="background: rgb(20, 19, 13); color: rgb(239, 236, 226); opacity: 0; transform: translateY(26px); transition: opacity 0.8s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);">
+  <div data-dc-tpl="65" style="max-width: 1180px; margin: 0px auto; padding: 96px 32px;">
+    <div data-dc-tpl="66" style="max-width: 640px; margin-bottom: 64px;">
+      <div data-dc-tpl="67" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(127, 191, 156); margin-bottom: 18px;">How it works</div>
+      <h2 data-dc-tpl="68" style="font-family: &quot;Instrument Serif&quot;, serif; font-weight: 400; font-size: clamp(34px, 4.4vw, 52px); line-height: 1.05; letter-spacing: -0.02em; margin: 0px;">Set it up once.<br data-dc-tpl="69">Then never triage again.</h2>
+    </div>
+    <div data-dc-tpl="70" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; overflow: hidden;">
+      <div data-dc-tpl="71" style="background: rgb(20, 19, 13); padding: 38px 32px;">
+        <div data-dc-tpl="72" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 13px; color: rgb(127, 191, 156); margin-bottom: 26px;">01</div>
+        <h3 data-dc-tpl="73" style="font-family: &quot;Instrument Serif&quot;, serif; font-weight: 400; font-size: 26px; margin: 0px 0px 12px;">Connect</h3>
+        <p data-dc-tpl="74" style="font-size: 15px; line-height: 1.6; color: rgb(179, 174, 159); margin: 0px;">Link Gmail or Outlook in one click. Nimbus studies your last 90 days to learn who matters and how you write.</p>
+      </div>
+      <div data-dc-tpl="75" style="background: rgb(20, 19, 13); padding: 38px 32px;">
+        <div data-dc-tpl="76" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 13px; color: rgb(127, 191, 156); margin-bottom: 26px;">02</div>
+        <h3 data-dc-tpl="77" style="font-family: &quot;Instrument Serif&quot;, serif; font-weight: 400; font-size: 26px; margin: 0px 0px 12px;">It works overnight</h3>
+        <p data-dc-tpl="78" style="font-size: 15px; line-height: 1.6; color: rgb(179, 174, 159); margin: 0px;">While you sleep, every message is triaged, drafted, filed, or cleared — no rules to configure, no folders to manage.</p>
+      </div>
+      <div data-dc-tpl="79" style="background: rgb(20, 19, 13); padding: 38px 32px;">
+        <div data-dc-tpl="80" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 13px; color: rgb(127, 191, 156); margin-bottom: 26px;">03</div>
+        <h3 data-dc-tpl="81" style="font-family: &quot;Instrument Serif&quot;, serif; font-weight: 400; font-size: 26px; margin: 0px 0px 12px;">Review in minutes</h3>
+        <p data-dc-tpl="82" style="font-size: 15px; line-height: 1.6; color: rgb(179, 174, 159); margin: 0px;">Approve drafts with a tap, skim your morning digest, and reclaim the two hours you used to lose to email.</p>
+      </div>
+    </div>
+  </div></section><section data-dc-tpl="83" id="features" data-reveal="" style="opacity: 0; transform: translateY(26px); transition: opacity 0.8s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);">
+  <div data-dc-tpl="84" style="max-width: 1180px; margin: 0px auto; padding: 96px 32px;">
+    <div data-dc-tpl="85" style="max-width: 640px; margin-bottom: 56px;">
+      <div data-dc-tpl="86" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(47, 107, 79); margin-bottom: 18px;">Features</div>
+      <h2 data-dc-tpl="87" style="font-family: &quot;Instrument Serif&quot;, serif; font-weight: 400; font-size: clamp(34px, 4.4vw, 52px); line-height: 1.05; letter-spacing: -0.02em; margin: 0px;">Everything an assistant would do — without the assistant.</h2>
+    </div>
+    <div data-dc-tpl="88" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px;">
+      <div data-dc-tpl="89" style="background: rgb(250, 248, 242); border: 1px solid rgba(20, 19, 13, 0.09); border-radius: 16px; padding: 32px;">
+        <div data-dc-tpl="90" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: rgb(47, 107, 79); margin-bottom: 20px;">01</div>
+        <h3 data-dc-tpl="91" style="font-size: 19px; font-weight: 700; margin: 0px 0px 9px;">Instant triage</h3>
+        <p data-dc-tpl="92" style="font-size: 15px; line-height: 1.6; color: rgb(107, 102, 89); margin: 0px;">Every email sorted by urgency, intent, and sender the second it lands.</p>
+      </div>
+      <div data-dc-tpl="93" style="background: rgb(250, 248, 242); border: 1px solid rgba(20, 19, 13, 0.09); border-radius: 16px; padding: 32px;">
+        <div data-dc-tpl="94" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: rgb(47, 107, 79); margin-bottom: 20px;">02</div>
+        <h3 data-dc-tpl="95" style="font-size: 19px; font-weight: 700; margin: 0px 0px 9px;">Replies in your voice</h3>
+        <p data-dc-tpl="96" style="font-size: 15px; line-height: 1.6; color: rgb(107, 102, 89); margin: 0px;">Nimbus learns your tone and drafts responses that sound like you — ready to send.</p>
+      </div>
+      <div data-dc-tpl="97" style="background: rgb(250, 248, 242); border: 1px solid rgba(20, 19, 13, 0.09); border-radius: 16px; padding: 32px;">
+        <div data-dc-tpl="98" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: rgb(47, 107, 79); margin-bottom: 20px;">03</div>
+        <h3 data-dc-tpl="99" style="font-size: 19px; font-weight: 700; margin: 0px 0px 9px;">Zero junk</h3>
+        <p data-dc-tpl="100" style="font-size: 15px; line-height: 1.6; color: rgb(107, 102, 89); margin: 0px;">Newsletters and cold outreach unsubscribed and archived before they reach you.</p>
+      </div>
+      <div data-dc-tpl="101" style="background: rgb(250, 248, 242); border: 1px solid rgba(20, 19, 13, 0.09); border-radius: 16px; padding: 32px;">
+        <div data-dc-tpl="102" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: rgb(47, 107, 79); margin-bottom: 20px;">04</div>
+        <h3 data-dc-tpl="103" style="font-size: 19px; font-weight: 700; margin: 0px 0px 9px;">Priority radar</h3>
+        <p data-dc-tpl="104" style="font-size: 15px; line-height: 1.6; color: rgb(107, 102, 89); margin: 0px;">Investors, customers, and your team surface to the top automatically.</p>
+      </div>
+      <div data-dc-tpl="105" style="background: rgb(250, 248, 242); border: 1px solid rgba(20, 19, 13, 0.09); border-radius: 16px; padding: 32px;">
+        <div data-dc-tpl="106" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: rgb(47, 107, 79); margin-bottom: 20px;">05</div>
+        <h3 data-dc-tpl="107" style="font-size: 19px; font-weight: 700; margin: 0px 0px 9px;">Morning digest</h3>
+        <p data-dc-tpl="108" style="font-size: 15px; line-height: 1.6; color: rgb(107, 102, 89); margin: 0px;">A 30-second brief of what happened overnight and the few things that need you.</p>
+      </div>
+      <div data-dc-tpl="109" style="background: rgb(250, 248, 242); border: 1px solid rgba(20, 19, 13, 0.09); border-radius: 16px; padding: 32px;">
+        <div data-dc-tpl="110" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: rgb(47, 107, 79); margin-bottom: 20px;">06</div>
+        <h3 data-dc-tpl="111" style="font-size: 19px; font-weight: 700; margin: 0px 0px 9px;">Private by design</h3>
+        <p data-dc-tpl="112" style="font-size: 15px; line-height: 1.6; color: rgb(107, 102, 89); margin: 0px;">Your mail is encrypted end-to-end and never used to train shared models.</p>
+      </div>
+    </div>
+  </div></section><section data-dc-tpl="113" data-reveal="" style="background: rgb(236, 231, 219); opacity: 0; transform: translateY(26px); transition: opacity 0.8s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);">
+  <div data-dc-tpl="114" style="max-width: 1180px; margin: 0px auto; padding: 88px 32px;">
+    <div data-dc-tpl="115" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; margin-bottom: 66px; text-align: center;">
+      <div data-dc-tpl="116">
+        <div data-dc-tpl="117" style="font-family: &quot;Instrument Serif&quot;, serif; font-size: 60px; line-height: 1; color: rgb(47, 107, 79);">6.5<span data-dc-tpl="118" style="font-size: 26px;"> hrs</span></div>
+        <div data-dc-tpl="119" style="font-size: 14px; color: rgb(107, 102, 89); margin-top: 10px;">saved per week, per person</div>
+      </div>
+      <div data-dc-tpl="120">
+        <div data-dc-tpl="121" style="font-family: &quot;Instrument Serif&quot;, serif; font-size: 60px; line-height: 1; color: rgb(47, 107, 79);">92<span data-dc-tpl="122" style="font-size: 26px;">%</span></div>
+        <div data-dc-tpl="123" style="font-size: 14px; color: rgb(107, 102, 89); margin-top: 10px;">of the inbox cleared automatically</div>
+      </div>
+      <div data-dc-tpl="124">
+        <div data-dc-tpl="125" style="font-family: &quot;Instrument Serif&quot;, serif; font-size: 60px; line-height: 1; color: rgb(47, 107, 79);">14k<span data-dc-tpl="126" style="font-size: 26px;">+</span></div>
+        <div data-dc-tpl="127" style="font-size: 14px; color: rgb(107, 102, 89); margin-top: 10px;">founders &amp; executives onboard</div>
+      </div>
+    </div>
+    <div data-dc-tpl="128" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px;">
+      <div data-dc-tpl="129" style="background: rgb(250, 248, 242); border: 1px solid rgba(20, 19, 13, 0.08); border-radius: 16px; padding: 30px;">
+        <p data-dc-tpl="130" style="font-family: &quot;Instrument Serif&quot;, serif; font-size: 21px; line-height: 1.35; margin: 0px 0px 24px;">"I haven't opened my promotions tab in three months. Nimbus just handles it."</p>
+        <div data-dc-tpl="131" style="display: flex; align-items: center; gap: 12px;">
+          <div data-dc-tpl="132" style="width: 40px; height: 40px; border-radius: 50%; background: rgb(181, 84, 31); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px;">ER</div>
+          <div data-dc-tpl="133"><div data-dc-tpl="134" style="font-weight: 600; font-size: 14px;">Elena Ruiz</div><div data-dc-tpl="135" style="font-size: 13px; color: rgb(131, 125, 110);">Founder &amp; CEO, Cadence</div></div>
+        </div>
+      </div>
+      <div data-dc-tpl="136" style="background: rgb(250, 248, 242); border: 1px solid rgba(20, 19, 13, 0.08); border-radius: 16px; padding: 30px;">
+        <p data-dc-tpl="137" style="font-family: &quot;Instrument Serif&quot;, serif; font-size: 21px; line-height: 1.35; margin: 0px 0px 24px;">"The drafts are so on-voice my team can't tell the difference. I approve and go."</p>
+        <div data-dc-tpl="138" style="display: flex; align-items: center; gap: 12px;">
+          <div data-dc-tpl="139" style="width: 40px; height: 40px; border-radius: 50%; background: rgb(47, 107, 79); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px;">JO</div>
+          <div data-dc-tpl="140"><div data-dc-tpl="141" style="font-weight: 600; font-size: 14px;">James Okafor</div><div data-dc-tpl="142" style="font-size: 13px; color: rgb(131, 125, 110);">COO, Northwind</div></div>
+        </div>
+      </div>
+      <div data-dc-tpl="143" style="background: rgb(250, 248, 242); border: 1px solid rgba(20, 19, 13, 0.08); border-radius: 16px; padding: 30px;">
+        <p data-dc-tpl="144" style="font-family: &quot;Instrument Serif&quot;, serif; font-size: 21px; line-height: 1.35; margin: 0px 0px 24px;">"Inbox zero used to be a fantasy. With Nimbus it's just the default state."</p>
+        <div data-dc-tpl="145" style="display: flex; align-items: center; gap: 12px;">
+          <div data-dc-tpl="146" style="width: 40px; height: 40px; border-radius: 50%; background: rgb(122, 79, 214); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px;">PN</div>
+          <div data-dc-tpl="147"><div data-dc-tpl="148" style="font-weight: 600; font-size: 14px;">Priya Nair</div><div data-dc-tpl="149" style="font-size: 13px; color: rgb(131, 125, 110);">Founder, Vela</div></div>
+        </div>
+      </div>
+    </div>
+  </div></section><section data-dc-tpl="150" id="pricing" data-reveal="" style="opacity: 0; transform: translateY(26px); transition: opacity 0.8s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);">
+  <div data-dc-tpl="151" style="max-width: 1180px; margin: 0px auto; padding: 96px 32px;">
+    <div data-dc-tpl="152" style="text-align: center; max-width: 560px; margin: 0px auto 56px;">
+      <div data-dc-tpl="153" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(47, 107, 79); margin-bottom: 18px;">Pricing</div>
+      <h2 data-dc-tpl="154" style="font-family: &quot;Instrument Serif&quot;, serif; font-weight: 400; font-size: clamp(34px, 4.4vw, 52px); line-height: 1.05; letter-spacing: -0.02em; margin: 0px 0px 14px;">Priced like software.<br data-dc-tpl="155">Works like a chief of staff.</h2>
+      <p data-dc-tpl="156" style="font-size: 16px; color: rgb(107, 102, 89); margin: 0px;">14-day free trial on every plan. Cancel anytime.</p>
+    </div>
+    <div data-dc-tpl="157" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; align-items: start;">
+      <div data-dc-tpl="158" style="background: rgb(250, 248, 242); border: 1px solid rgba(20, 19, 13, 0.1); border-radius: 18px; padding: 34px;">
+        <div data-dc-tpl="159" style="font-weight: 700; font-size: 15px; letter-spacing: 0.02em;">Solo</div>
+        <div data-dc-tpl="160" style="margin: 18px 0px 6px;"><span data-dc-tpl="161" style="font-family: &quot;Instrument Serif&quot;, serif; font-size: 52px; line-height: 1;">$18</span><span data-dc-tpl="162" style="color: rgb(131, 125, 110); font-size: 15px;"> /month</span></div>
+        <p data-dc-tpl="163" style="font-size: 14px; color: rgb(107, 102, 89); margin: 0px 0px 24px;">For the founder who lives in one inbox.</p>
+        <button data-dc-tpl="164" class="scp2" style="width: 100%; background: transparent; color: rgb(20, 19, 13); padding: 13px; border-radius: 11px; font-weight: 600; font-size: 15px; font-family: inherit; border: 1px solid rgba(20, 19, 13, 0.2); cursor: pointer; transition: background 0.2s;">Start free trial</button>
+        <div data-dc-tpl="165" style="height: 1px; background: rgba(20, 19, 13, 0.08); margin: 26px 0px;"></div>
+        <ul data-dc-tpl="166" style="list-style: none; padding: 0px; margin: 0px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: rgb(74, 70, 59);">
+          <li data-dc-tpl="167" style="display: flex; gap: 10px;"><span data-dc-tpl="168" style="color: rgb(47, 107, 79);">✓</span> 1 connected inbox</li>
+          <li data-dc-tpl="169" style="display: flex; gap: 10px;"><span data-dc-tpl="170" style="color: rgb(47, 107, 79);">✓</span> Triage + auto-unsubscribe</li>
+          <li data-dc-tpl="171" style="display: flex; gap: 10px;"><span data-dc-tpl="172" style="color: rgb(47, 107, 79);">✓</span> 50 AI drafts / month</li>
+          <li data-dc-tpl="173" style="display: flex; gap: 10px;"><span data-dc-tpl="174" style="color: rgb(47, 107, 79);">✓</span> Daily morning digest</li>
+        </ul>
+      </div>
+
+      <div data-dc-tpl="175" style="background: rgb(20, 19, 13); color: rgb(239, 236, 226); border-radius: 18px; padding: 34px; box-shadow: rgba(20, 19, 13, 0.5) 0px 34px 64px -34px; position: relative;">
+        <div data-dc-tpl="176" style="position: absolute; top: -13px; left: 34px; background: rgb(47, 107, 79); color: rgb(255, 255, 255); font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 11px; letter-spacing: 0.05em; padding: 6px 12px; border-radius: 999px;">MOST POPULAR</div>
+        <div data-dc-tpl="177" style="font-weight: 700; font-size: 15px; letter-spacing: 0.02em;">Executive</div>
+        <div data-dc-tpl="178" style="margin: 18px 0px 6px;"><span data-dc-tpl="179" style="font-family: &quot;Instrument Serif&quot;, serif; font-size: 52px; line-height: 1;">$39</span><span data-dc-tpl="180" style="color: rgb(167, 162, 148); font-size: 15px;"> /month</span></div>
+        <p data-dc-tpl="181" style="font-size: 14px; color: rgb(167, 162, 148); margin: 0px 0px 24px;">Full autonomy for a demanding inbox.</p>
+        <button data-dc-tpl="182" class="scp3" style="width: 100%; background: rgb(243, 239, 230); color: rgb(20, 19, 13); padding: 13px; border-radius: 11px; font-weight: 600; font-size: 15px; font-family: inherit; border: 0px; cursor: pointer; transition: transform 0.2s;">Start free trial</button>
+        <div data-dc-tpl="183" style="height: 1px; background: rgba(255, 255, 255, 0.12); margin: 26px 0px;"></div>
+        <ul data-dc-tpl="184" style="list-style: none; padding: 0px; margin: 0px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: rgb(205, 200, 186);">
+          <li data-dc-tpl="185" style="display: flex; gap: 10px;"><span data-dc-tpl="186" style="color: rgb(127, 191, 156);">✓</span> Everything in Solo</li>
+          <li data-dc-tpl="187" style="display: flex; gap: 10px;"><span data-dc-tpl="188" style="color: rgb(127, 191, 156);">✓</span> Unlimited AI drafts</li>
+          <li data-dc-tpl="189" style="display: flex; gap: 10px;"><span data-dc-tpl="190" style="color: rgb(127, 191, 156);">✓</span> Custom voice training</li>
+          <li data-dc-tpl="191" style="display: flex; gap: 10px;"><span data-dc-tpl="192" style="color: rgb(127, 191, 156);">✓</span> Priority radar</li>
+          <li data-dc-tpl="193" style="display: flex; gap: 10px;"><span data-dc-tpl="194" style="color: rgb(127, 191, 156);">✓</span> Calendar-aware replies</li>
+        </ul>
+      </div>
+
+      <div data-dc-tpl="195" style="background: rgb(250, 248, 242); border: 1px solid rgba(20, 19, 13, 0.1); border-radius: 18px; padding: 34px;">
+        <div data-dc-tpl="196" style="font-weight: 700; font-size: 15px; letter-spacing: 0.02em;">Team</div>
+        <div data-dc-tpl="197" style="margin: 18px 0px 6px;"><span data-dc-tpl="198" style="font-family: &quot;Instrument Serif&quot;, serif; font-size: 52px; line-height: 1;">Custom</span></div>
+        <p data-dc-tpl="199" style="font-size: 14px; color: rgb(107, 102, 89); margin: 0px 0px 24px;">For leadership teams and their EAs.</p>
+        <button data-dc-tpl="200" class="scp2" style="width: 100%; background: transparent; color: rgb(20, 19, 13); padding: 13px; border-radius: 11px; font-weight: 600; font-size: 15px; font-family: inherit; border: 1px solid rgba(20, 19, 13, 0.2); cursor: pointer; transition: background 0.2s;">Talk to sales</button>
+        <div data-dc-tpl="201" style="height: 1px; background: rgba(20, 19, 13, 0.08); margin: 26px 0px;"></div>
+        <ul data-dc-tpl="202" style="list-style: none; padding: 0px; margin: 0px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: rgb(74, 70, 59);">
+          <li data-dc-tpl="203" style="display: flex; gap: 10px;"><span data-dc-tpl="204" style="color: rgb(47, 107, 79);">✓</span> Multiple inboxes</li>
+          <li data-dc-tpl="205" style="display: flex; gap: 10px;"><span data-dc-tpl="206" style="color: rgb(47, 107, 79);">✓</span> Admin controls &amp; roles</li>
+          <li data-dc-tpl="207" style="display: flex; gap: 10px;"><span data-dc-tpl="208" style="color: rgb(47, 107, 79);">✓</span> SSO / SAML</li>
+          <li data-dc-tpl="209" style="display: flex; gap: 10px;"><span data-dc-tpl="210" style="color: rgb(47, 107, 79);">✓</span> Shared voice profiles</li>
+          <li data-dc-tpl="211" style="display: flex; gap: 10px;"><span data-dc-tpl="212" style="color: rgb(47, 107, 79);">✓</span> SLA + white-glove onboarding</li>
+        </ul>
+      </div>
+    </div>
+  </div></section><section data-dc-tpl="213" data-reveal="" style="opacity: 0; transform: translateY(26px); transition: opacity 0.8s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);">
+  <div data-dc-tpl="214" style="max-width: 1180px; margin: 0px auto; padding: 0px 32px 96px;">
+    <div data-dc-tpl="215" style="background: rgb(20, 19, 13); color: rgb(239, 236, 226); border-radius: 24px; padding: 80px 40px; text-align: center; position: relative; overflow: hidden;">
+      <div data-dc-tpl="216" style="position: absolute; bottom: -140px; left: 50%; transform: translateX(-50%); width: 520px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(127, 191, 156, 0.18), transparent 62%); pointer-events: none;"></div>
+      <h2 data-dc-tpl="217" style="font-family: &quot;Instrument Serif&quot;, serif; font-weight: 400; font-size: clamp(38px, 5vw, 60px); line-height: 1.03; letter-spacing: -0.02em; margin: 0px 0px 20px; position: relative;">Wake up to inbox zero.</h2>
+      <p data-dc-tpl="218" style="font-size: 18px; color: rgb(179, 174, 159); max-width: 460px; margin: 0px auto 34px; position: relative;">Join 14,000 founders and executives who stopped managing email and let Nimbus do it.</p>
+      <button data-dc-tpl="219" class="scp4" style="background: rgb(243, 239, 230); color: rgb(20, 19, 13); padding: 16px 30px; border-radius: 13px; font-weight: 600; font-size: 16px; font-family: inherit; border: 0px; cursor: pointer; position: relative; transition: transform 0.2s;">Start free — no card required →</button>
+    </div>
+  </div></section><footer data-dc-tpl="220" style="border-top: 1px solid rgba(20, 19, 13, 0.08);">
+  <div data-dc-tpl="221" style="max-width: 1180px; margin: 0px auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between;">
+    <div data-dc-tpl="222" style="display: flex; align-items: center; gap: 10px;">
+      <div data-dc-tpl="223" style="width: 22px; height: 22px; border-radius: 50%; background: rgb(47, 107, 79); box-shadow: rgba(243, 239, 230, 0.9) 0px 0px 0px 3px inset;"></div>
+      <span data-dc-tpl="224" style="font-family: &quot;Instrument Serif&quot;, serif; font-size: 20px;">Nimbus</span>
+    </div>
+    <div data-dc-tpl="225" style="display: flex; flex-wrap: wrap; gap: 26px; font-size: 14px; color: rgb(107, 102, 89);">
+      <a data-dc-tpl="226" href="#" style="color: inherit;">Privacy</a>
+      <a data-dc-tpl="227" href="#" style="color: inherit;">Security</a>
+      <a data-dc-tpl="228" href="#" style="color: inherit;">Careers</a>
+      <a data-dc-tpl="229" href="#" style="color: inherit;">Contact</a>
+    </div>
+    <div data-dc-tpl="230" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12px; color: rgb(154, 148, 132);">© 2026 Nimbus Labs</div>
+  </div></footer></div></div>
+<script type="text/x-dc" data-dc-script="">
+class Component extends DCLogic {
+  state = { resolved: 0, handled: 1284 };
+
+  emails = [
+    { initials: 'S',  sender: 'Stripe',                 subject: 'Your payout of $48,200 is on the way', type: 'priority', avatar: '#635bff', action: 'Flagged priority' },
+    { initials: 'in', sender: 'LinkedIn',               subject: 'You appeared in 9 searches this week',  type: 'junk',     avatar: '#0a66c2', action: 'Unsubscribed' },
+    { initials: 'D',  sender: 'Dana · Sequoia',         subject: 'Re: term sheet — quick follow-up',      type: 'reply',    avatar: '#2f6b4f', action: 'Draft ready' },
+    { initials: 'A',  sender: 'AWS Billing',            subject: 'Your July invoice is available',        type: 'file',     avatar: '#e08a1e', action: 'Filed → Receipts' },
+    { initials: 'P',  sender: 'Product Hunt',           subject: "Today's 10 best new products",          type: 'junk',     avatar: '#da552f', action: 'Archived' },
+    { initials: 'M',  sender: 'Marcus · Head of Sales', subject: 'Q3 pipeline review this week?',         type: 'reply',    avatar: '#7a4fd6', action: 'Draft ready' },
+  ];
+
+  pillColors = {
+    priority: { bg: '#fbead9', col: '#b5541f' },
+    junk:     { bg: '#ececea', col: '#7a7568' },
+    reply:    { bg: '#e7f0ea', col: '#2f6b4f' },
+    file:     { bg: '#e7edf5', col: '#3a5c86' },
+  };
+
+  componentDidMount() {
+    this.iv = setInterval(() => {
+      this.setState(s => {
+        let r = s.resolved + 1;
+        const inc = r <= this.emails.length ? 1 : 0;
+        if (r > this.emails.length + 1) r = 0;
+        return { resolved: r, handled: s.handled + inc };
+      });
+    }, 1500);
+
+    // Scroll reveals — hide below-fold sections, then fade in on intersect.
+    setTimeout(() => {
+      const els = document.querySelectorAll('[data-reveal]');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.style.opacity = '1';
+            e.target.style.transform = 'none';
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -8% 0px' });
+      els.forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(26px)';
+        el.style.transition = 'opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1)';
+        io.observe(el);
+      });
+    }, 60);
+  }
+
+  componentWillUnmount() {
+    if (this.iv) clearInterval(this.iv);
+  }
+
+  renderVals() {
+    const resolved = this.state.resolved;
+    const rows = this.emails.map((e, i) => {
+      const done = i < resolved;
+      const c = this.pillColors[e.type];
+      return {
+        initials: e.initials,
+        sender: e.sender,
+        subject: e.subject,
+        resolved: done,
+        pending: !done,
+        pillLabel: e.action,
+        avatarStyle: {
+          width: '34px', height: '34px', borderRadius: '10px', flex: 'none',
+          background: e.avatar, color: '#fff', display: 'flex',
+          alignItems: 'center', justifyContent: 'center',
+          fontSize: '12px', fontWeight: 600, fontFamily: "'Hanken Grotesk',sans-serif",
+        },
+        pillStyle: {
+          fontFamily: "'Hanken Grotesk',sans-serif", fontSize: '11px', fontWeight: 600,
+          padding: '6px 11px', borderRadius: '999px', whiteSpace: 'nowrap', flex: 'none',
+          letterSpacing: '.01em', background: c.bg, color: c.col,
+        },
+        rowStyle: { opacity: done ? 1 : 0.55, transition: 'opacity .5s ease' },
+      };
+    });
+    return { rows, handled: this.state.handled.toLocaleString() };
+  }
+}
+</script>
+
+
+</body></html>
